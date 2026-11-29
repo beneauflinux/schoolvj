@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+    <!--
+      WPF is here for the audio panel tests, which measure real layout rather than
+      asserting on properties. UseWPF brings in PresentationFramework and the XAML
+      types; ApplicationDefinition is deliberately NOT set, so the test process never
+      creates a second Application alongside whatever is hosting it.
+    -->
+    <UseWPF>true</UseWPF>
+    <!-- Must be false, exactly as in SchoolVJ.App. WPF's text layout resolves the
+         XmlLanguage of every TextBlock through CultureInfo, and under invariant
+         globalization there is no non-neutral 'en-us' to resolve to - so measuring the
+         panel's layout would fail with "Cannot find non-neutral culture related to
+         'en-us'" long before it said anything about the panel. -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.8.0" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SchoolVJ.Core\SchoolVJ.Core.csproj" />
+    <ProjectReference Include="..\..\src\SchoolVJ.Engine\SchoolVJ.Engine.csproj" />
+    <ProjectReference Include="..\..\src\SchoolVJ.App\SchoolVJ.App.csproj" />
+    <ProjectReference Include="..\..\src\SchoolVJ.Audio\SchoolVJ.Audio.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- UseWPF replaces the SDK's implicit using set with the desktop one, which has no
+         System.IO. Naming it here is one line and beats a using directive per file. -->
+    <Using Include="System.IO" />
+    <Using Include="Xunit" />
+  </ItemGroup>
+
+</Project>

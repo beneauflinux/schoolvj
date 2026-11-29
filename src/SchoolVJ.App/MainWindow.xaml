@@ -1,0 +1,506 @@
+<Window x:Class="SchoolVJ.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SchoolVJ.App"
+        Title="SchoolVJ" Height="900" Width="1600"
+        Background="{StaticResource BrushBgDark}"
+        WindowStartupLocation="CenterScreen">
+
+    <!-- SCHOOLVJ OPERATOR CONSOLE
+         Top row:     toolbar (open / save)
+         Middle row:  SOURCES | PREVIEW + PADS | PARAMETERS
+         Bottom row:  LAYERS | EFFECTS | SCENES | LOG
+         Status bar:  FPS, CPU, GPU, OUTPUTS, CLOCK
+
+         The blackout pad is the largest control and sits under the preview,
+         because it is the one control that must be reachable without looking. -->
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="260" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- ================================================== toolbar ==== -->
+        <Border Grid.Row="0" Background="{StaticResource BrushBgPanel}"
+                BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,0,0,1"
+                Padding="12,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="SCHOOLVJ" FontSize="18" FontWeight="Bold"
+                               Foreground="{StaticResource BrushFg}" VerticalAlignment="Center" />
+                    <TextBlock Text="projector lighting engine"
+                               Foreground="{StaticResource BrushFgDim}"
+                               FontSize="11" Margin="10,0,0,3" VerticalAlignment="Center" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal">
+                    <Button Content="Open" Click="OnOpenProject" Margin="0,0,6,0" />
+                    <Button Content="Save project" Click="OnSaveProject" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ============================================ main three columns ==== -->
+        <Grid Grid.Row="1" Margin="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="270" MinWidth="200" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="*" MinWidth="320" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="330" MinWidth="260" />
+            </Grid.ColumnDefinitions>
+
+            <!-- ==== SOURCES (over OUTPUTS) ==== -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource Panel}" Padding="8">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionHeader}"
+                                   Text="SOURCES  (generators)" />
+
+                        <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                            <Button Content="Delete" Click="OnDeleteSource" Margin="0,0,6,0" />
+                            <TextBlock Text="Selected:" Foreground="{StaticResource BrushFgDim}"
+                                       FontSize="10" VerticalAlignment="Center" Margin="0,0,6,0" />
+                            <CheckBox x:Name="SourceEnabledCheck" Content="Enabled"
+                                      IsChecked="False" Click="OnSourceEnabledChanged"
+                                      IsEnabled="False" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <ListBox x:Name="SourceList"
+                                 SelectionChanged="OnSourceSelected"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name, Mode=OneWay}" FontSize="12" />
+                                            <TextBlock FontSize="10" Foreground="{StaticResource BrushFgDim}">
+                                                <Run Text="{Binding TypeName, Mode=OneWay}" />
+                                                <Run Text="  ·  " />
+                                                <Run Text="{Binding UseCount, Mode=OneWay, StringFormat={}{0} layer(s)}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Margin="8,0,0,0"
+                                                  VerticalAlignment="Center"
+                                                  IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                                  Click="OnSourceEnabledChanged" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+
+                <!-- ==== OUTPUTS ==== -->
+                <Border Grid.Row="1" Style="{StaticResource Panel}" Padding="8"
+                        Height="220" Margin="0,6,0,0">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionHeader}"
+                                   Text="OUTPUTS  (projectors)" />
+                        <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource BrushBorder}"
+                                Margin="0,0,0,6" />
+
+                        <StackPanel DockPanel.Dock="Bottom" Margin="0,6,0,0">
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="MONITOR" Margin="0,0,0,2" />
+                            <ComboBox x:Name="MonitorCombo" SelectionChanged="OnMonitorChanged" />
+                            <Button Content="Rescan displays" Click="OnRescanMonitors" Margin="0,6,0,0"
+                                    MinHeight="22" />
+                        </StackPanel>
+
+                        <ListBox x:Name="OutputList" SelectionChanged="OnOutputSelected">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name, Mode=OneWay}" FontSize="12" />
+                                            <TextBlock Text="{Binding Monitor, Mode=OneWay}" FontSize="10"
+                                                       Foreground="{StaticResource BrushFgDim}"
+                                                       TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                        <CheckBox Grid.Column="1" Margin="8,0,0,0" VerticalAlignment="Center"
+                                                  IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                                  Click="OnOutputEnabledChanged" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                </Border>
+            </Grid>
+
+            <!-- ==== PREVIEW + PERFORMANCE PADS ==== -->
+            <Grid Grid.Column="2">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" MinHeight="200" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+
+                <!-- preview -->
+                <Border Grid.Row="0" Style="{StaticResource Panel}" Padding="8">
+                    <DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource SectionHeader}" Text="PREVIEW" />
+                            <TextBlock x:Name="PreviewWidthLabel" Style="{StaticResource SectionHeader}"
+                                       Margin="10,0,0,6" Foreground="{StaticResource BrushFgDim}" />
+                        </StackPanel>
+
+                        <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource BrushBorder}"
+                                Margin="0,0,0,8" />
+
+                        <!-- Blackout banner: the operator must never have to hunt for it. -->
+                        <Border x:Name="BlackoutIndicator" DockPanel.Dock="Top"
+                                Background="{StaticResource BrushDanger}" Padding="8,4"
+                                Margin="0,0,0,8" Visibility="Collapsed">
+                            <TextBlock Text="BLACKOUT ACTIVE" FontWeight="Bold"
+                                       Foreground="White" HorizontalAlignment="Center" />
+                        </Border>
+
+                        <!-- The preview host. Named because the mapping overlay needs its exact size
+                             to letterbox against, and the overlay is its last child so
+                             the handles sit on top of the picture rather than under it. -->
+                        <Grid x:Name="PreviewHost">
+                            <Border Background="#FF000000" CornerRadius="2" />
+                            <Image x:Name="PreviewImage" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" />
+                            <TextBlock x:Name="PreviewPlaceholder"
+                                       Text="preview appears here once the first frame is rendered"
+                                       Foreground="{StaticResource BrushFgDim}"
+                                       HorizontalAlignment="Center" VerticalAlignment="Center"
+                                       IsHitTestVisible="False" />
+
+                            <!-- Projection-mapping handles. Last child so they are on
+                                 top of the picture; only the handles are opaque, and the
+                                 overlay has no background, so the preview underneath is
+                                 still visible and still the thing being read. -->
+                            <local:MappingOverlay x:Name="MappingOverlay" />
+                        </Grid>
+                    </DockPanel>
+                </Border>
+
+                <!-- performance pads: instant, no dialogs, no confirmation -->
+                <Border Grid.Row="1" Style="{StaticResource Panel}" Padding="8" Margin="0,6,0,0">
+                    <StackPanel>
+                        <TextBlock Style="{StaticResource SectionHeader}" Text="PERFORMANCE  (instant)" />
+
+                        <UniformGrid Columns="4" Margin="0,4,0,0">
+                            <Button x:Name="BlackoutPad" Style="{StaticResource BlackoutButton}"
+                                    Content="BLACKOUT" Click="OnPadBlackout" Margin="0,0,6,6" />
+                            <Button Style="{StaticResource PadButton}" Content="WHITE FLASH"
+                                    Click="OnPadFlash" Margin="0,0,6,6" />
+                            <Button Style="{StaticResource PadButton}" Content="ALL BEAMS"
+                                    Click="OnPadAllBeams" Margin="0,0,6,6" />
+                            <Button Style="{StaticResource PadButton}" Content="BEAMS R/W"
+                                    Click="OnPadRedWhite" Margin="0,0,0,6" />
+                            <Button Style="{StaticResource PadButton}" Content="STROBE"
+                                    Click="OnPadStrobe" Margin="0,0,6,6" />
+                            <Button Style="{StaticResource PadButton}" Content="SPIN"
+                                    Click="OnPadSpin" Margin="0,0,6,6" />
+                            <Button Style="{StaticResource PadButton}" Content="EFFECTS"
+                                    Click="OnPadEffects" Margin="0,0,6,6" />
+                            <Button Style="{StaticResource PadButton}" Content="RESET"
+                                    Click="OnPadReset" Margin="0,0,0,6" />
+                        </UniformGrid>
+
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <Button Content="Play / Pause  (Space)" Click="OnPadPlay"
+                                        Margin="0,0,8,0" MinHeight="24" />
+                                <TextBlock Text="Strobe cap" VerticalAlignment="Center"
+                                           Foreground="{StaticResource BrushFgDim}" FontSize="11"
+                                           Margin="0,0,8,0" />
+                                <Slider x:Name="StrobeSlider" Width="150" Minimum="1" Maximum="20"
+                                        Value="12" ValueChanged="OnStrobeSlider" VerticalAlignment="Center" />
+                                <TextBlock x:Name="StrobeLabel" Text="12 Hz" Width="52"
+                                           VerticalAlignment="Center" Margin="8,0,0,0"
+                                           Foreground="{StaticResource BrushWarn}" />
+                            </StackPanel>
+                            <CheckBox x:Name="ReducedMotionCheck" Grid.Column="1" Content="Reduced motion"
+                                      Click="OnReducedMotion" VerticalAlignment="Center" />
+                        </Grid>
+
+                        <!-- Beat reaction: the two numbers that make the music drive the show.
+                             Both live on the project, so a saved show opens with the tempo
+                             behaviour it was tuned with. -->
+                        <Grid Margin="0,6,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="Beat flash" VerticalAlignment="Center"
+                                           Foreground="{StaticResource BrushFgDim}" FontSize="11"
+                                           Margin="0,0,8,0" />
+                                <Slider x:Name="BeatFlashSlider" Width="150" Minimum="0" Maximum="0.35"
+                                        SmallChange="0.01" LargeChange="0.05" Value="0.18"
+                                        ValueChanged="OnBeatFlashSlider" VerticalAlignment="Center" />
+                                <TextBlock x:Name="BeatFlashLabel" Text="18 %" Width="44"
+                                           VerticalAlignment="Center" Margin="8,0,0,0"
+                                           Foreground="{StaticResource BrushFgDim}" />
+                            </StackPanel>
+                            <CheckBox x:Name="TempoMotionCheck" Grid.Column="1"
+                                      Content="Motion follows tempo" IsChecked="True"
+                                      Click="OnTempoMotion" VerticalAlignment="Center"
+                                      ToolTip="Beams and oscillators run at the song's tempo instead of a fixed speed." />
+                        </Grid>
+
+                        <CheckBox x:Name="AutoBlackoutCheck" Content="Black out when the window is minimised"
+                                  IsChecked="True" Click="OnAutoBlackoutChanged"
+                                  Margin="0,6,0,0" VerticalAlignment="Center"
+                                  Foreground="{StaticResource BrushFgDim}" FontSize="11"
+                                  ToolTip="Keeps the projector dark while the operator is not looking at it." />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- ==== PARAMETERS, over MAPPING ==== -->
+            <!-- MAPPING goes under PARAMETERS rather than beside the preview: the handles
+                 are dragged on the preview, so what the panel needs to offer is a mode, a
+                 reset and a mask - not something the operator has to look away from the
+                 picture to read. Keeping the two "properties of the current selection"
+                 panels in one column puts the mapping controls next to the source
+                 controls they share a selection with. -->
+            <Grid Grid.Column="4">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" MinHeight="160" />
+                </Grid.RowDefinitions>
+
+                <Border Grid.Row="0" Style="{StaticResource Panel}" Padding="8">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionHeader}"
+                                   Text="PARAMETERS  (selected source)" />
+                        <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource BrushBorder}"
+                                Margin="0,0,0,6" />
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel x:Name="ParamPanel" />
+                        </ScrollViewer>
+                    </DockPanel>
+                </Border>
+
+                <ContentControl x:Name="MappingHost" Grid.Row="1" Margin="0,6,0,0" />
+                <ContentControl x:Name="TimelineHost" Grid.Row="2" Margin="0,6,0,0" />
+            </Grid>
+        </Grid>
+
+        <!-- ================================================= bottom row ==== -->
+        <Grid Grid.Row="2" Margin="8,0,8,8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" MinWidth="220" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="*" MinWidth="250" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="*" MinWidth="170" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="*" MinWidth="230" />
+                <ColumnDefinition Width="6" />
+                <ColumnDefinition Width="*" MinWidth="180" />
+            </Grid.ColumnDefinitions>
+
+            <!-- LAYERS -->
+            <Border Grid.Column="0" Style="{StaticResource Panel}" Padding="8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionHeader}" Text="LAYERS" />
+
+                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" Margin="0,8,0,0">
+                        <Button Content="Up" Click="OnMoveLayerUp" Margin="0,0,6,0" MinHeight="24" />
+                        <Button Content="Down" Click="OnMoveLayerDown" Margin="0,0,6,0" MinHeight="24" />
+                        <Button Content="Delete" Click="OnDeleteLayer" MinHeight="24" />
+                    </StackPanel>
+
+                    <ListBox x:Name="LayerList" SelectionChanged="OnLayerSelected">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name, Mode=OneWay}" FontSize="12" />
+                                        <TextBlock FontSize="10" Foreground="{StaticResource BrushFgDim}">
+                                            <Run Text="{Binding SourceName, Mode=OneWay}" />
+                                            <Run Text="  ·  on " />
+                                            <Run Text="{Binding UsedOn, Mode=OneWay}" />
+                                        </TextBlock>
+                                    </StackPanel>
+                                    <ComboBox Grid.Column="1" Width="96" Margin="6,0,0,0"
+                                              ItemsSource="{Binding BlendModes}"
+                                              SelectedItem="{Binding Blend, Mode=TwoWay}"
+                                              SelectionChanged="OnLayerBlendChanged" />
+                                    <CheckBox Grid.Column="2" Margin="8,0,0,0" VerticalAlignment="Center"
+                                              IsChecked="{Binding Enabled, Mode=TwoWay}"
+                                              Click="OnLayerEnabledChanged" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- EFFECTS: the selected layer's chain, then generators to add -->
+            <Border Grid.Column="2" Style="{StaticResource Panel}" Padding="8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionHeader}"
+                               Text="EFFECTS  (selected layer)" />
+                    <Border DockPanel.Dock="Top" Height="1" Background="{StaticResource BrushBorder}"
+                            Margin="0,2,0,6" />
+
+                    <StackPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                        <TextBlock Style="{StaticResource SectionHeader}" Text="ADD GENERATOR" Margin="0,4,0,2" />
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" MinWidth="80" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="GeneratorCombo" FontSize="11" MinHeight="24"
+                                      ToolTip="Generator to add as a new layer" />
+                            <Button Grid.Column="1" Content="Add" Click="OnAddGenerator"
+                                    Margin="6,0,0,0" MinHeight="24" MinWidth="52"
+                                    ToolTip="Add the selected generator as a new layer" />
+                        </Grid>
+                        <TextBlock Style="{StaticResource SectionHeader}" Text="MIX MODES" Margin="0,8,0,2" />
+                        <TextBlock Foreground="{StaticResource BrushFgDim}" FontSize="10" TextWrapping="Wrap"
+                                   Text="Normal  ·  Add  ·  Screen  ·  Multiply  ·  Overlay  ·  Lighten  ·  Darken" />
+                    </StackPanel>
+
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+                        <Grid Grid.Row="0" Margin="0,0,0,6">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" MinWidth="80" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="EffectKindCombo" FontSize="11" MinHeight="24"
+                                      ToolTip="Effect to append to the selected layer's chain" />
+                            <Button Grid.Column="1" Content="Add" Click="OnAddEffect"
+                                    Margin="6,0,0,0" MinHeight="24" MinWidth="52"
+                                    ToolTip="Append to the end of the selected layer's chain" />
+                        </Grid>
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
+                                      HorizontalScrollBarVisibility="Disabled">
+                            <StackPanel x:Name="EffectChain" />
+                        </ScrollViewer>
+                    </Grid>
+                </DockPanel>
+            </Border>
+
+            <!-- SCENES -->
+            <Border Grid.Column="4" Style="{StaticResource Panel}" Padding="8">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Top">
+                        <TextBlock Style="{StaticResource SectionHeader}"
+                                   Text="SCENES  (keys 1-9)" />
+                        <TextBlock x:Name="SceneCount" FontSize="10"
+                                   Foreground="{StaticResource BrushFgDim}" Margin="0,0,0,6" />
+                        <Button Content="Capture current state" Click="OnCaptureScene" Margin="0,0,0,8" />
+                    </StackPanel>
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <WrapPanel x:Name="ScenePanel" />
+                    </ScrollViewer>
+                </DockPanel>
+            </Border>
+
+            <!-- AUDIO: what the beams are reacting to, and whether it is working -->
+            <Border Grid.Column="6" Style="{StaticResource Panel}" Padding="0">
+                <ContentControl x:Name="AudioHost" />
+            </Border>
+
+            <!-- LOG -->
+            <Border Grid.Column="8" Style="{StaticResource Panel}" Padding="8">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource SectionHeader}"
+                               Text="LOG / SAFETY" />
+                    <ListBox x:Name="LogList" FontSize="11"
+                             Foreground="{StaticResource BrushFgDim}" />
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- ================================================ status bar ==== -->
+        <Border Grid.Row="3" Background="{StaticResource BrushBgPanel}"
+                BorderBrush="{StaticResource BrushBorder}" BorderThickness="0,1,0,0" Padding="12,6">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Text="FPS" Foreground="{StaticResource BrushFgDim}" Margin="0,0,6,0" />
+                    <TextBlock x:Name="FpsText" Text="--" FontWeight="SemiBold" MinWidth="52" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="20,0,0,0"
+                            ToolTip="Milliseconds the render thread spent building and submitting the frame. Excludes the wait for the display's refresh and most of the GPU's work, so it is the number to watch when the CPU is the suspect - not the number that explains a low frame rate.">
+                    <TextBlock Text="CPU" Foreground="{StaticResource BrushFgDim}" Margin="0,0,6,0" />
+                    <TextBlock x:Name="FrameMsText" Text="--" MinWidth="62" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="20,0,0,0">
+                    <TextBlock Text="GPU" Foreground="{StaticResource BrushFgDim}" Margin="0,0,6,0" />
+                    <TextBlock x:Name="GpuText" Text="--" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" Margin="20,0,0,0">
+                    <TextBlock Text="OUTPUTS" Foreground="{StaticResource BrushFgDim}" Margin="0,0,6,0" />
+                    <TextBlock x:Name="OutputCountText" Text="--" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="4" Orientation="Horizontal" Margin="20,0,0,0">
+                    <TextBlock Text="LAYERS" Foreground="{StaticResource BrushFgDim}" Margin="0,0,6,0" />
+                    <TextBlock x:Name="LayerCountText" Text="--" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="5" Orientation="Horizontal" Margin="20,0,0,0">
+                    <TextBlock Text="PREVIEW" Foreground="{StaticResource BrushFgDim}" Margin="0,0,6,0" />
+                    <TextBlock x:Name="PreviewFpsText" Text="--" MinWidth="52" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="6" Orientation="Horizontal" Margin="20,0,0,0">
+                    <TextBlock Text="CLOCK" Foreground="{StaticResource BrushFgDim}" Margin="0,0,6,0" />
+                    <TextBlock x:Name="ClockText" Text="00:00.0" MinWidth="58" />
+                </StackPanel>
+
+                <TextBlock Grid.Column="7" x:Name="StatusText" Text="ready"
+                           Foreground="{StaticResource BrushFgDim}"
+                           HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

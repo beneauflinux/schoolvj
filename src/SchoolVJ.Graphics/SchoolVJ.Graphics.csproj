@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>SchoolVJ.Graphics</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Only used as a fallback when DXGI reports no outputs. -->
+    <UseWindowsForms>true</UseWindowsForms>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Vortice.Direct3D11" Version="3.8.3" />
+    <PackageReference Include="Vortice.D3DCompiler" Version="3.8.3" />
+    <PackageReference Include="Vortice.DXGI" Version="3.8.3" />
+    <!-- Media Foundation: the OS's own demuxer, decoder and colour converter, so
+         MP4/MOV/WebM/WMV/AVI need no bundled third-party library. -->
+    <PackageReference Include="Vortice.MediaFoundation" Version="3.8.3" />
+    <!-- Still images. GDI+, which is a Windows component, reached through Microsoft's
+         supported wrapper: PNG/JPEG/BMP/GIF/TIFF/ICO with no decoder of our own.
+
+         This exists because Media Foundation does not do stills. There is no byte-stream
+         handler registered for .png on Windows, so MFCreateSourceReaderFromURL answers
+         MF_E_UNSUPPORTED_BYTESTREAM_TYPE; the Windows Imaging Component would, but it has
+         no managed binding and no SDK header on this machine to check a hand-written
+         vtable against, and a wrong slot in there reads pixels from the wrong place
+         rather than failing. See docs/ARCHITECTURE.md for the whole of that. -->
+    <PackageReference Include="System.Drawing.Common" Version="8.0.10" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SchoolVJ.Core\SchoolVJ.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Shaders\**\*.hlsl" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="SchoolVJ.Tests" />
+  </ItemGroup>
+</Project>

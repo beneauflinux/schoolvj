@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      Device selection is decided from a list of devices, so it can be tested against
+      machines this test host does not have: two adapters publishing the identical
+      "Stereo Mix" name, a mix that arrives before the microphone, no mix at all. Those
+      are arrangements that only appear on somebody's stage, and a selection routine that
+      is private can only be exercised by owning the sound card it selects from.
+    -->
+    <InternalsVisibleTo Include="SchoolVJ.Tests" />
+  </ItemGroup>
+</Project>

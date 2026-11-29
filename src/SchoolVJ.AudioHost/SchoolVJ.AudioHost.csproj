@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>SchoolVJ.AudioHost</AssemblyName>
+    <RootNamespace>SchoolVJ.AudioHost</RootNamespace>
+    <!-- A crash here is a supported outcome, so the crash dialog is pure noise: the
+         renderer sees a closed pipe and says so in its own words. -->
+    <UseWindowsForms>false</UseWindowsForms>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SchoolVJ.Audio\SchoolVJ.Audio.csproj" />
+  </ItemGroup>
+
+</Project>

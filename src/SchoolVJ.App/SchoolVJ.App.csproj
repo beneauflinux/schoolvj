@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>SchoolVJ.App</RootNamespace>
+    <AssemblyName>SchoolVJ</AssemblyName>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <!--
+      WPF resolves the binding language through CultureInfo, so a
+      StringFormat on a binding throws "Cannot find non-neutral culture
+      related to 'en-us'" under InvariantGlobalization. The UI is a
+      localised, human-facing surface; it needs real ICU.
+    -->
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\SchoolVJ.Core\SchoolVJ.Core.csproj" />
+    <ProjectReference Include="..\SchoolVJ.Graphics\SchoolVJ.Graphics.csproj" />
+    <ProjectReference Include="..\SchoolVJ.Engine\SchoolVJ.Engine.csproj" />
+    <!--
+      Referenced for its build order and its output, never for its types: the audio
+      capture has to run as a separate executable, and this is what puts it - with its
+      runtimeconfig and its dependencies - next to SchoolVJ.exe, where AudioFeed looks
+      for it. Copying the files by hand from a path into another project's bin directory
+      would work exactly once.
+    -->
+    <ProjectReference Include="..\SchoolVJ.AudioHost\SchoolVJ.AudioHost.csproj" />
+  </ItemGroup>
+
+</Project>

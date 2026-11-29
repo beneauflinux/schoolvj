@@ -1,0 +1,15 @@
+# Build output
+bin/
+obj/
+.vs/
+
+# User and tooling state
+*.user
+*.suo
+*.cache
+
+# Probe output written into the working directory by tools/ThemeProbe
+theme.png
+
+# Freebuff workspace markers, not part of the project
+.freebuff/

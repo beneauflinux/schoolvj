@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>SchoolVJ.ProjectProbe</RootNamespace>
+    <AssemblyName>ProjectProbe</AssemblyName>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SchoolVJ.Graphics\SchoolVJ.Graphics.csproj" />
+    <ProjectReference Include="..\..\src\SchoolVJ.Engine\SchoolVJ.Engine.csproj" />
+  </ItemGroup>
+</Project>

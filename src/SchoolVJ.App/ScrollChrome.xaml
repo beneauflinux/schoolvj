@@ -1,0 +1,289 @@
+<!--
+    Chrome that WPF will not darken on request.
+
+    Every style in here exists for one reason: the control's stock theme paints its own
+    face from system colours and ignores Background, Foreground and BorderBrush entirely.
+    That is not a limitation, it is the design - the stock templates bind to
+    SystemColors.HighlightBrushKey and friends, so a dark application that sets the
+    obvious properties gets a light control anyway. It is the same reason a ComboBox needs
+    a template, and the same reason a ComboBoxItem does.
+
+    Kept apart from App.xaml so the reason these are here is readable without wading past
+    two dozen styles that work by ordinary means. Each one below says in a line what it
+    replaces and why, because a style with no template and a style with a template look
+    identical in a resource listing and only one of them is doing anything.
+-->
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Declared, not assumed. A StaticResource here cannot see the dictionary that
+         merged this one, so the brushes have to be reachable from inside this file or
+         every reference below resolves to UnsetValue and the first ScrollBar on
+         screen throws. See Palette.xaml for the whole story. -->
+    <ResourceDictionary.MergedDictionaries>
+        <ResourceDictionary Source="/SchoolVJ;component/Palette.xaml" />
+    </ResourceDictionary.MergedDictionaries>
+
+    <!-- Scroll bars. WPF's stock scroll bar is a pale trough with a pale thumb, so a dark
+         theme that forgets this one gets a white bar down the side of every panel that
+         scrolls, which in this window is most of them.
+
+         Ten points wide rather than the stock seventeen. The bar exists to say where you
+         are in a list; it is not content, and in a dark room it is a bright stripe
+         competing with the preview for the operator's eye.
+
+         No arrow buttons. They are the loudest part of the stock chrome and the least
+         useful: the wheel, a drag, a page key and the keyboard all still work, and the
+         trough reads more clearly without a pair of triangles on it.
+
+         Both orientations come from one template with two triggers, rather than a vertical
+         template and a horizontal one. The page commands are swapped on the horizontal
+         trigger because ScrollBar.PageUpCommand does nothing on a sideways scroll bar,
+         and a control that looks right and does not respond is worse than one that looks
+         wrong. -->
+    <Style TargetType="ScrollBar">
+        <Setter Property="Background" Value="{StaticResource BrushBgRaised}" />
+        <Setter Property="Foreground" Value="{StaticResource BrushBorder}" />
+        <Setter Property="Width" Value="10" />
+        <Setter Property="MinWidth" Value="10" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ScrollBar">
+                    <Grid Background="{TemplateBinding Background}">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+
+                            <!-- Transparent, and templated rather than merely transparent
+                                 by Opacity: the stock RepeatButton paints a chrome face,
+                                 and Opacity=0 would hide it while leaving it in the hit
+                                 test - an invisible button you can still click. -->
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton x:Name="DecPage"
+                                              Command="ScrollBar.PageUpCommand"
+                                              Background="Transparent"
+                                              Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Background="Transparent" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+
+                            <Track.Thumb>
+                                <Thumb Background="{StaticResource BrushBorder}">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border x:Name="Bd"
+                                                    Margin="2"
+                                                    Background="{TemplateBinding Background}"
+                                                    CornerRadius="4" />
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background"
+                                                            Value="{StaticResource BrushFgDim}" />
+                                                </Trigger>
+                                                <Trigger Property="IsDragging" Value="True">
+                                                    <Setter TargetName="Bd" Property="Background"
+                                                            Value="{StaticResource BrushAccent}" />
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton x:Name="IncPage"
+                                              Command="ScrollBar.PageDownCommand"
+                                              Background="Transparent"
+                                              Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Background="Transparent" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.IncreaseRepeatButton>
+
+                        </Track>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="Orientation" Value="Vertical">
+                            <Setter TargetName="PART_Track" Property="Orientation" Value="Vertical" />
+                            <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="True" />
+                            <Setter Property="Width" Value="10" />
+                            <Setter Property="HorizontalAlignment" Value="Center" />
+                        </Trigger>
+                        <Trigger Property="Orientation" Value="Horizontal">
+                            <Setter TargetName="PART_Track" Property="Orientation" Value="Horizontal" />
+                            <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False" />
+                            <Setter TargetName="DecPage" Property="Command"
+                                    Value="ScrollBar.PageLeftCommand" />
+                            <Setter TargetName="IncPage" Property="Command"
+                                    Value="ScrollBar.PageRightCommand" />
+                            <Setter Property="Height" Value="10" />
+                            <Setter Property="MinHeight" Value="10" />
+                            <Setter Property="Width" Value="Auto" />
+                            <Setter Property="VerticalAlignment" Value="Center" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Progress bars. The audio level meters in AudioPanel are ProgressBars, and they are
+         the sharpest example of the rule this file exists for: AudioPanel already sets a
+         dark Background and a dark-cyan Foreground on them, so the code reads as correct
+         and the meter still comes out pale grey, because the stock template paints its
+         trough and its fill from system colours and never reads either property. The
+         template below is what finally makes Foreground mean anything.
+
+         PART_Track and PART_Indicator are not decoration. ProgressBar locates its two
+         rectangles by those names and sets PART_Indicator's width itself; a template that
+         renames them still compiles, still looks reasonable in a designer, and never moves
+         the fill at all.
+
+         The indicator takes Foreground and the trough takes Background, rather than the
+         reverse, because that is the convention every other templated control here
+         follows and because the level meter wants a colour it asked for in code.
+
+         Known limit: an indeterminate ProgressBar would jump rather than sweep. Nothing in
+         this window sets IsIndeterminate, and a sweeping animation for a level meter would
+         be a lie - it would imply a reading that is not being taken. -->
+    <Style TargetType="ProgressBar">
+        <Setter Property="Background" Value="{StaticResource BrushBgDark}" />
+        <Setter Property="Foreground" Value="{StaticResource BrushAccent}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ProgressBar">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="2"
+                            SnapsToDevicePixels="True">
+                        <Grid>
+                            <Rectangle x:Name="PART_Track" Fill="{TemplateBinding Background}" />
+                            <Rectangle x:Name="PART_Indicator"
+                                       Fill="{TemplateBinding Foreground}"
+                                       HorizontalAlignment="Left" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Tool tips. A tooltip is a window with its own chrome and its own light background,
+         and on a dark console the first one the operator hovers over is a white flash in
+         the middle of a dark room. The stock tooltip has no template at all, so this one
+         has to supply all of it - and it reads Background and Foreground through
+         TemplateBinding, which the stock version never did, so a caller can still say what
+         colour it wants. -->
+    <Style TargetType="ToolTip">
+        <Setter Property="Background" Value="{StaticResource BrushBgRaised}" />
+        <Setter Property="Foreground" Value="{StaticResource BrushFg}" />
+        <Setter Property="BorderBrush" Value="{StaticResource BrushBorder}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Padding" Value="7,4" />
+        <Setter Property="HasDropShadow" Value="False" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="ToolTip">
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="3"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter />
+                    </Border>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- Sliders. The strobe rate, every effect knob and every generator parameter is one of
+         these, so it is the most-handled control in the window.
+
+         This one hides its own defect, which is why it is worth spelling out: WPF's stock
+         template collapses its light track until the mouse is over the slider. A probe that
+         only looked at pixels would see a clean dark panel; the white 231,234,234 track
+         appears the moment the operator reaches for a knob - which, in a live show, is all
+         the time. Reading the property instead of the pixel is what caught it.
+
+         The filled part takes Foreground and the empty part takes Background, so the
+         existing Foreground setter finally means something and the accent tracks the value
+         the way an operator expects it to.
+
+         The thumb is a plain ellipse rather than the stock gradient pill: at 13 pixels the
+         gradient is invisible and the stock one carries a light outline that survives
+         against a dark panel.
+
+         The track is five points high and does not grow on hover. A slider that changes
+         shape under the cursor is one more thing to read at a glance in a dark room. -->
+    <Style TargetType="Slider">
+        <Setter Property="Background" Value="{StaticResource BrushBgDark}" />
+        <Setter Property="Foreground" Value="{StaticResource BrushAccent}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Margin" Value="0,2" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Slider">
+                    <Grid x:Name="Root" Background="Transparent">
+                        <Track x:Name="PART_Track" Height="5" VerticalAlignment="Center">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="Slider.DecreaseLarge"
+                                              Background="{StaticResource BrushAccent}"
+                                              Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    CornerRadius="2" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Width="13" Height="13" Background="{StaticResource BrushFgMute}">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Grid>
+                                                <Ellipse Width="13" Height="13"
+                                                         Fill="{TemplateBinding Background}" />
+                                            </Grid>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="Slider.IncreaseLarge"
+                                              Background="{StaticResource BrushBgDark}"
+                                              Focusable="False">
+                                    <RepeatButton.Template>
+                                        <ControlTemplate TargetType="RepeatButton">
+                                            <Border Background="{TemplateBinding Background}"
+                                                    CornerRadius="2"
+                                                    BorderBrush="{StaticResource BrushBorder}"
+                                                    BorderThickness="1" />
+                                        </ControlTemplate>
+                                    </RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.IncreaseRepeatButton>
+                        </Track>
+                    </Grid>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                            <Setter TargetName="Root" Property="Opacity" Value="1" />
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Root" Property="Opacity" Value="0.4" />
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+</ResourceDictionary>

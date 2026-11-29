@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    A WPF tool, and it has to be: the thing it measures is a set of control templates, and
+    a control template only exists once WPF has built a visual tree from it. There is no
+    version of "does the dark theme actually render dark" that can be answered by reading
+    the XAML, which is exactly why the dark theme looked right in the source file and
+    white on screen.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <AssemblyName>ThemeProbe</AssemblyName>
+    <RootNamespace>SchoolVJ.Tools.ThemeProbe</RootNamespace>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\SchoolVJ.App\SchoolVJ.App.csproj" />
+  </ItemGroup>
+
+</Project>

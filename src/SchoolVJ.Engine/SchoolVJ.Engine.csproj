@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RootNamespace>SchoolVJ.Engine</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\SchoolVJ.Core\SchoolVJ.Core.csproj" />
+    <ProjectReference Include="..\SchoolVJ.Graphics\SchoolVJ.Graphics.csproj" />
+    <!-- For the wire format and the snapshot shape only. Nothing here calls WASAPI: the
+         capture runs in SchoolVJ.AudioHost, and a driver fault must not reach the
+         render thread. -->
+    <ProjectReference Include="..\SchoolVJ.Audio\SchoolVJ.Audio.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The test project exercises HalfToFloat and the flash latch directly. -->
+    <InternalsVisibleTo Include="SchoolVJ.Tests" />
+    <!-- RenderProbe measures the beat flash by drawing the production flash quad and
+         reading the pixels back, rather than trusting a field named Flash. -->
+    <InternalsVisibleTo Include="RenderProbe" />
+  </ItemGroup>
+</Project>
